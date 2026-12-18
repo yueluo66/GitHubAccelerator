@@ -10,16 +10,16 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `GitHubAccelerator-Setup-3.5.0.exe` | **一站式安装包**（约 24MB）：双击后按向导选安装位置即可，默认装到 `%LOCALAPPDATA%\Programs\GitHubAccelerator`，不弹管理员权限确认；自动创建桌面、开始菜单快捷方式，并登记到「设置 → 应用 → 已安装的应用」 |
+| `GitHubAccelerator-Setup-3.5.1.exe` | **一站式安装包**（约 24MB）：双击后按向导选安装位置即可，默认装到 `%LOCALAPPDATA%\Programs\GitHubAccelerator`，不弹管理员权限确认；自动创建桌面、开始菜单快捷方式，并登记到「设置 → 应用 → 已安装的应用」 |
 | `GitHubAccelerator.exe` | 单文件绿色版（约 12MB）：不想安装就直接双击运行，功能与安装版完全一致 |
 | `SHA256SUMS.txt` | 上面两个文件的 SHA-256 校验和，可用 `certutil -hashfile <文件> SHA256` 核对 |
 
-- 静默安装（脚本用）：`GitHubAccelerator-Setup-3.5.0.exe --silent [--dir 目录] [--no-desktop] [--run]`
+- 静默安装（脚本用）：`GitHubAccelerator-Setup-3.5.1.exe --silent [--dir 目录] [--no-desktop] [--run]`
 - 升级：再运行一次新版安装包即可覆盖安装，已安装的版本会显示在安装向导里
 - 卸载：在「设置 → 应用 → 已安装的应用」里找到「GitHub 加速器」点卸载，或用开始菜单里的「卸载 GitHub 加速器」；
   卸载会删除程序与快捷方式、清理卸载注册表项，并在系统代理或 Git 代理仍指向本程序时自动还原（按备份里记录的真实端口，还原 `--port` 指定的端口也没问题）。
   **只会删除程序自己写入的那几个文件**（主程序、README、CHANGELOG）；如果你把程序装在放有其它文件的目录里，该目录会被保留并提示你手动清理剩余文件。
-- 两个 EXE 都写有完整的文件版本信息（右键 → 属性 → 详细信息 里可看到 v3.5.0、产品名、说明等），CHANGELOG 见 [CHANGELOG.md](CHANGELOG.md)
+- 两个 EXE 都写有完整的文件版本信息（右键 → 属性 → 详细信息 里可看到 v3.5.1、产品名、说明等），CHANGELOG 见 [CHANGELOG.md](CHANGELOG.md)
 
 ## 使用方法
 

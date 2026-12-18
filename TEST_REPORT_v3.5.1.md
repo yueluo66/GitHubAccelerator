@@ -1,7 +1,7 @@
-# GitHub 加速器 v3.5.0 优化报告（999MB 大文件截断）
+# GitHub 加速器 v3.5.1 优化报告（999MB 大文件截断）
 
 - 报告日期：2026-12-19
-- 被测版本：v3.5.0
+- 被测版本：v3.5.1
 - 测试方式：`.venv` 内源码运行（Python 3.13.12，Windows）
 - 结论：**278 项自动化测试全部通过**；已针对大文件单连接 1GB 截断、断线重连次数不足加入保护。
 
@@ -47,15 +47,15 @@ OK
 
 ## 5. 冒烟与产物
 
-- `--doctor`：v3.5.0，无问题。
+- `--doctor`：v3.5.1，无问题。
 - `--headless`：`/proxy.pac` 200，796 字节。
 - `--selftest-gui`：打包 EXE 退出码 0。
 - 产物：
 
 | 产物 | 大小 | SHA256 |
 | --- | ---: | --- |
-| dist/GitHubAccelerator.exe | 12,722,121 B | `cbf647a59a653516f7b7e5d8ce888a85eb2ae1818d33e67d0e48a175bec248a8` |
-| dist/GitHubAccelerator-Setup-3.5.0.exe | 23,986,177 B | `8d495e2cbc5ab5da87f05fb17c6b67e7bd6cce8b0607e12c245517563f61bb48` |
+| dist/GitHubAccelerator.exe | 12,721,984 B | `95d822b2c5264653c17b8b231b8ec33ed1ed6a6b41d1df71f896eaba9dc2475f` |
+| dist/GitHubAccelerator-Setup-3.5.1.exe | 23,984,684 B | `dcfe454e9f88710676dd0d3cf0fb636283ef80daeaf5bbf8e1b7bc6f0ff1bfdb` |
 
 与 `dist/SHA256SUMS.txt` 一致。
 
