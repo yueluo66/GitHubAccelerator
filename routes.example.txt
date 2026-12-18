@@ -1,0 +1,9 @@
+# 复制本文件为 routes.txt，放在 GitHubAccelerator.exe（或源码运行目录）旁边。
+# 一行一条：名称|https://前缀/
+# 只添加你自己信任、且确认有权限访问的公开加速地址。
+#
+# 示例：自建反代
+# 我的反代|https://gh.example.com/
+#
+# 示例：可信公共镜像
+# 公司镜像|https://mirror.example.com/github/
