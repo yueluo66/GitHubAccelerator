@@ -1,10 +1,19 @@
 # 更新记录
 
-## v3.5.1（2026-12-19）
+## v3.6.0（2026-12-19）
 
-- 合规清理：移除专有第三方项目的名称与「参考」表述，删除临时解压副本，重建干净的 Git 历史。
-- 重新打包，安装包内嵌的 README / CHANGELOG 不再包含旧引用；程序行为与 v3.5.0 相同。
-- 278 项测试全过。
+新增程序自动更新：
+
+- 新增 `updater.py`：查询 GitHub Releases 最新版本、按语义版本比较、挑选安装包（优先
+  `GitHubAccelerator-Setup-*.exe`，退回便携版 `GitHubAccelerator.exe`）、流式下载并校验
+  大小与 SHA256（资产 `digest` 或 `SHA256SUMS.txt`）。
+- 界面右上角新增「检查更新」按钮；启动时每 24 小时自动检查一次（`auto_check_update` 可关）。
+- 发现新版后询问下载，下载并校验完成后询问是否立即退出安装；安装由 PowerShell 引导脚本在
+  主进程退出后静默执行（安装版走 Setup `--silent --dir ... --run`，便携版直接替换 EXE 并重启）。
+- 命令行新增 `--check-update [--update-repo owner/repo] [--out json]`，有更新时退出码 2。
+- `config.py` 新增 `UPDATE_REPO` / `UPDATE_API` / `UPDATE_CHECK_INTERVAL` / `APP_ID`。
+- 新增 `tests/test_v36.py`（8 项）：版本比较、资产选择、SHA256SUMS 解析、本地 HTTP 下载与
+  截断/坏哈希拒绝、自动检查节流、引导脚本内容、安装版判定。测试总数 278 → 286。
 
 ## v3.5.0（2026-12-18）
 

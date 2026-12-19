@@ -49,6 +49,7 @@ from config import (APP_NAME, APP_VERSION, DEFAULT_PORT, USER_AGENT, ACCELERATED
                     METER_GAP, METER_MIN_BYTES, METER_MIN_ACTIVE, FAILED_RETRY_INTERVAL, COOLDOWN,
                     PROBE_TIMEOUT, CONNECT_TIMEOUT, SPLIT_DELAY, PORT_FALLBACK_TRIES,
                     PROXY_WATCH_INTERVAL, PROXY_WATCH_MAX_FIX,
+                    UPDATE_REPO, UPDATE_CHECK_INTERVAL,
                     is_accelerated, family_of, seed_ips_for)
 
 DATA_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "GitHubAccelerator")
@@ -83,6 +84,9 @@ DEFAULT_SETTINGS = {
     "minimize_to_tray": True, # 关闭窗口时最小化到托盘而不是退出
     "split_handshake": True,  # 是否启用 TLS 握手拆分
     "split_strategy": "classic",   # 握手拆分策略：classic / sni / multi
+    "auto_check_update": True,     # 启动时自动检查更新（每 24 小时最多一次）
+    "update_repo": "",             # 覆盖 config.UPDATE_REPO 的 owner/repo（留空用内置值）
+    "last_update_check": 0,        # 上次自动检查的时间戳
 }
 
 _settings_lock = threading.RLock()   # 可重入：save_settings 持锁后还要调 load_settings
@@ -1461,6 +1465,30 @@ def run_doctor(port: int, out: str | None) -> int:
     return doctor.run(port or DEFAULT_PORT, deps, out)
 
 
+def run_check_update(repo: str | None, out: str | None) -> int:
+    """`--check-update`：只检查不安装，打印最新版本，有更新时退出码 2。"""
+    import updater
+    settings = load_settings()
+    repo = repo or settings.get("update_repo") or None
+    try:
+        release = updater.check_latest(repo)
+    except updater.UpdateError as exc:
+        print(str(exc))
+        return 1
+    newer = updater.is_newer(release["version"], APP_VERSION)
+    asset = updater.pick_asset(release)
+    print(f"当前版本：v{APP_VERSION}    最新版本：v{release['version']}"
+          + ("（有更新）" if newer else "（已是最新）"))
+    if asset:
+        print(f"更新包：{asset['name']}  {asset['size']} 字节")
+    if out:
+        import json
+        with open(out, "w", encoding="utf-8") as fh:
+            json.dump({"current": APP_VERSION, "newer": newer, "release": release},
+                      fh, ensure_ascii=False, indent=2)
+    return 2 if newer else 0
+
+
 def apply_settings() -> dict:
     """把用户设置应用到全局开关（握手拆分等）。命令行参数可再覆盖。"""
     global SPLIT_ENABLED, SPLIT_STRATEGY
@@ -1490,8 +1518,12 @@ def main() -> int:
                         help="握手拆分策略：classic（首字节）/ sni（按 SNI 切）/ multi（多段）")
     parser.add_argument("--uninstall", action="store_true", help="卸载本程序（由安装包写入系统的卸载项调用）")
     parser.add_argument("--silent", action="store_true", help="配合 --uninstall 使用：不弹确认/完成提示")
+    parser.add_argument("--check-update", action="store_true", help="检查最新 Release（只检查不安装）")
+    parser.add_argument("--update-repo", default=None, help="配合 --check-update：owner/repo")
     args = parser.parse_args()
 
+    if args.check_update:
+        return run_check_update(args.update_repo, args.out)
     if args.uninstall:
         return run_uninstall(args.silent)
     if args.mirror:

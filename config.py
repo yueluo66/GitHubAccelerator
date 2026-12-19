@@ -7,7 +7,8 @@ github_accelerator.py 里，由它按需传给 routes 与 pipe。
 from __future__ import annotations
 
 APP_NAME = "GitHub 加速器"
-APP_VERSION = "3.5.1"
+APP_ID = "GitHubAccelerator"
+APP_VERSION = "3.6.0"
 DEFAULT_PORT = 8787
 # 本地端口被别的程序占用时，自动顺延尝试 DEFAULT_PORT+1 … DEFAULT_PORT+PORT_FALLBACK_TRIES。
 # 实测最常撞车的是 8787 被上一次没退干净的实例或其它本地代理工具占着，
@@ -174,6 +175,12 @@ SPLIT_DELAY = 0.0        # 拆分后两段之间的等待（秒）。转发两�
 # 以前只有「关了再开」才能恢复，现在每隔这么久检查一次并自动恢复。
 PROXY_WATCH_INTERVAL = 20
 PROXY_WATCH_MAX_FIX = 3  # 同一次「开启加速」期间最多自动恢复几次，避免和别的软件来回抢设置
+
+# 自动更新：GitHub 仓库（owner/repo）。留空 = 关闭在线检查。
+# 推送到 GitHub 后把这里改成「你的用户名/GitHubAccelerator」，也可以在设置里用 update_repo 覆盖。
+UPDATE_REPO = ""
+UPDATE_API = "https://api.github.com/repos/{repo}/releases/latest"
+UPDATE_CHECK_INTERVAL = 24 * 3600   # 启动时自动检查更新的最短间隔（秒）
 
 def is_accelerated(host: str) -> bool:
     host = (host or "").lower().rstrip(".")

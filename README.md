@@ -10,16 +10,18 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `GitHubAccelerator-Setup-3.5.1.exe` | **一站式安装包**（约 24MB）：双击后按向导选安装位置即可，默认装到 `%LOCALAPPDATA%\Programs\GitHubAccelerator`，不弹管理员权限确认；自动创建桌面、开始菜单快捷方式，并登记到「设置 → 应用 → 已安装的应用」 |
+| `GitHubAccelerator-Setup-3.6.0.exe` | **一站式安装包**（约 24MB）：双击后按向导选安装位置即可，默认装到 `%LOCALAPPDATA%\Programs\GitHubAccelerator`，不弹管理员权限确认；自动创建桌面、开始菜单快捷方式，并登记到「设置 → 应用 → 已安装的应用」 |
 | `GitHubAccelerator.exe` | 单文件绿色版（约 12MB）：不想安装就直接双击运行，功能与安装版完全一致 |
 | `SHA256SUMS.txt` | 上面两个文件的 SHA-256 校验和，可用 `certutil -hashfile <文件> SHA256` 核对 |
 
-- 静默安装（脚本用）：`GitHubAccelerator-Setup-3.5.1.exe --silent [--dir 目录] [--no-desktop] [--run]`
+- 静默安装（脚本用）：`GitHubAccelerator-Setup-3.6.0.exe --silent [--dir 目录] [--no-desktop] [--run]`
 - 升级：再运行一次新版安装包即可覆盖安装，已安装的版本会显示在安装向导里
 - 卸载：在「设置 → 应用 → 已安装的应用」里找到「GitHub 加速器」点卸载，或用开始菜单里的「卸载 GitHub 加速器」；
   卸载会删除程序与快捷方式、清理卸载注册表项，并在系统代理或 Git 代理仍指向本程序时自动还原（按备份里记录的真实端口，还原 `--port` 指定的端口也没问题）。
   **只会删除程序自己写入的那几个文件**（主程序、README、CHANGELOG）；如果你把程序装在放有其它文件的目录里，该目录会被保留并提示你手动清理剩余文件。
-- 两个 EXE 都写有完整的文件版本信息（右键 → 属性 → 详细信息 里可看到 v3.5.1、产品名、说明等），CHANGELOG 见 [CHANGELOG.md](CHANGELOG.md)
+- 两个 EXE 都写有完整的文件版本信息（右键 → 属性 → 详细信息 里可看到 v3.6.0、产品名、说明等），CHANGELOG 见 [CHANGELOG.md](CHANGELOG.md)
+- **自动更新**：界面右上角「检查更新」会读 GitHub Releases 的最新版本；发现新版后下载安装包并校验 SHA256，确认后自动退出、静默安装并重启。启动时每 24 小时自动检查一次（可在设置里把 `auto_check_update` 设为 `false` 关闭）。
+  发布前把 `config.py` 的 `UPDATE_REPO` 改成 `你的用户名/GitHubAccelerator`（或在设置里写 `update_repo`），并确保 Release 里上传了 `GitHubAccelerator-Setup-<版本>.exe` 与 `SHA256SUMS.txt`；命令行可用 `GitHubAccelerator.exe --check-update` 验证。
 
 ## 使用方法
 
@@ -184,6 +186,6 @@ python -m venv .venv
 
 命令行参数：`--port <端口>` 指定端口；`--headless` 只启动代理而不修改系统代理；`--selftest --out <文件>` 运行一次诊断并把结果写入 JSON；`--doctor [--out <文件>]` 只读自检（端口占用、系统代理、PAC、证书握手、各 DoH 源耗时、线路快照、设置与日志路径，文本输出，给 `--out` 时另写一份 JSON）；`--mirror <链接>` 实测下载镜像速度并输出最快的下载链接；`--diagnose <链接>` 真实链路诊断（本机到国内镜像带宽 + 各下载通道速度，可配 `--out` 写 JSON）；`--selftest-gui` 无窗口创建一次界面与本地代理，1.2 秒后自动退出（GUI 冒烟）；`--no-split` 关闭 TLS 握手拆分（对照排查用）；`--split-strategy classic|sni|multi` 指定握手拆分策略；`--uninstall [--silent]` 卸载本程序（安装版写入系统卸载项的命令）。
 
-回归测试（纯标准库，不需要联网）：`python tests/test_download_resume.py`（续传与内容校验）、`python tests/test_v18.py`（PAC、代理范围、线路锁定、非阻塞转发等）、`python tests/test_v19.py`（线路池、状态码换线、分卷合并、握手拆分策略等）、`python tests/test_v20.py`（整轮重试、固定线路、DoH 缓存与 IPv6 候选等）、`python tests/test_v21.py`（托盘切换握手拆分策略）、`python tests/test_v22.py`（端口被占用自动顺延、本程序 PAC 的归属判定、旧端口残留清理、系统代理巡检）、`python tests/test_v23.py`（DNS 候选先探先发布、失败线路延长跳过、IPv6 优先、首个可用线路指标）、`python tests/test_v24.py`（`--doctor` 自检的端口/系统代理/PAC/加密 DNS/输出与退出码）、`python tests/test_v25.py`（下载中断自动续传、校验失败换镜像重下、拆分后模块的导出面与无界面依赖）、`python tests/test_v26.py`（续传失败改走全新下载、断点是否损坏的判定、分卷组校验失败整组换线路重下）、`python tests/test_v27.py`（安装程序的 payload/快捷方式/卸载注册表/静默安装、发版脚本的版本一致性与版本资源生成）、`python tests/test_v28.py`（下载通道错误文案、连续失败线路跳过、不可用通道折叠）、`python tests/test_v29.py`（镜像优选 IP、IP 透传、2/3/4 段自适应）、`python tests/test_v30.py`（分卷逐卷校验、线路冷却退避）、`python tests/test_v31.py`（多镜像分片、IP 池轮换、线路池多订阅源）、`python tests/test_v32.py`（GUI 冒烟：创建界面、启动代理、自动退出）、`python tests/test_v33.py`（下载历史、限速接口、链路诊断）、`python tests/test_v34.py`（首请求不阻塞、首屏等待上限）、`python tests/test_v35.py`（999MB 大文件 Range 优先与截断保护）、`python tests/test_pipe.py`（真实 socket 跑双向转发、背压、半关闭与上游重置），或 `python -m unittest discover -s tests` 一次跑完。
+回归测试（纯标准库，不需要联网）：`python tests/test_download_resume.py`（续传与内容校验）、`python tests/test_v18.py`（PAC、代理范围、线路锁定、非阻塞转发等）、`python tests/test_v19.py`（线路池、状态码换线、分卷合并、握手拆分策略等）、`python tests/test_v20.py`（整轮重试、固定线路、DoH 缓存与 IPv6 候选等）、`python tests/test_v21.py`（托盘切换握手拆分策略）、`python tests/test_v22.py`（端口被占用自动顺延、本程序 PAC 的归属判定、旧端口残留清理、系统代理巡检）、`python tests/test_v23.py`（DNS 候选先探先发布、失败线路延长跳过、IPv6 优先、首个可用线路指标）、`python tests/test_v24.py`（`--doctor` 自检的端口/系统代理/PAC/加密 DNS/输出与退出码）、`python tests/test_v25.py`（下载中断自动续传、校验失败换镜像重下、拆分后模块的导出面与无界面依赖）、`python tests/test_v26.py`（续传失败改走全新下载、断点是否损坏的判定、分卷组校验失败整组换线路重下）、`python tests/test_v27.py`（安装程序的 payload/快捷方式/卸载注册表/静默安装、发版脚本的版本一致性与版本资源生成）、`python tests/test_v28.py`（下载通道错误文案、连续失败线路跳过、不可用通道折叠）、`python tests/test_v29.py`（镜像优选 IP、IP 透传、2/3/4 段自适应）、`python tests/test_v30.py`（分卷逐卷校验、线路冷却退避）、`python tests/test_v31.py`（多镜像分片、IP 池轮换、线路池多订阅源）、`python tests/test_v32.py`（GUI 冒烟：创建界面、启动代理、自动退出）、`python tests/test_v33.py`（下载历史、限速接口、链路诊断）、`python tests/test_v34.py`（首请求不阻塞、首屏等待上限）、`python tests/test_v35.py`（999MB 大文件 Range 优先与截断保护）、`python tests/test_v36.py`（自动更新：版本比较、SHA256 校验、下载与引导脚本）、`python tests/test_pipe.py`（真实 socket 跑双向转发、背压、半关闭与上游重置），或 `python -m unittest discover -s tests` 一次跑完。
 
 覆盖率（纯标准库，不装 `coverage` 包）：`.venv\Scripts\python.exe tools\coverage_run.py --out coverage-report.txt`，报告含每个模块的可执行行数、已覆盖行数与未覆盖行号。

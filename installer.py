@@ -21,7 +21,7 @@ import winreg
 
 APP_NAME = "GitHub 加速器"
 APP_ID = "GitHubAccelerator"
-APP_VERSION = "3.5.1"          # 与 config.py 的 APP_VERSION 保持一致（make_release.py 会核对）
+APP_VERSION = "3.6.0"          # 与 config.py 的 APP_VERSION 保持一致（make_release.py 会核对）
 PUBLISHER = "GitHubAccelerator"
 UNINSTALL_KEY = rf"Software\Microsoft\Windows\CurrentVersion\Uninstall\{APP_ID}"
 DEFAULT_DIR = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "Programs", APP_ID)

@@ -121,6 +121,7 @@ def main() -> int:
                        "--hidden-import", "pipe",
                        "--hidden-import", "gui",
                        "--hidden-import", "doctor",
+                       "--hidden-import", "updater",
                        "--add-data", f"{ICON}{os.pathsep}assets",
                        os.path.join(ROOT, "github_accelerator.py")])
     app_exe = os.path.join(DIST, "GitHubAccelerator.exe")

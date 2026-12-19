@@ -132,6 +132,8 @@ def run_gui(port: int, deps, selftest: bool = False) -> None:
     status_label = tk.Label(header, textvariable=status_var, font=("Microsoft YaHei UI", 18, "bold"), fg="#6e7681")
     status_label.pack(side="left")
     ttk.Label(header, text=f"v{APP_VERSION} · 仅本机 127.0.0.1:{port}", foreground="#57606a").pack(side="right")
+    btn_update = ttk.Button(header, text="检查更新", width=9)
+    btn_update.pack(side="right", padx=(0, 8))
 
     hint_var = tk.StringVar(value="点击「开启加速」后，浏览器访问 GitHub 会自动走本机优选线路；其它网站不受影响。")
     ttk.Label(tab_proxy, textvariable=hint_var, wraplength=int(700 * scale)).grid(
@@ -330,6 +332,26 @@ def run_gui(port: int, deps, selftest: bool = False) -> None:
                     if tray is not None and not root.winfo_viewable():
                         # 窗口收在托盘里时给个气泡确认，否则用户不知道切换有没有生效
                         tray.balloon(APP_NAME, f"握手拆分已切换为：{split_labels.get(event[1], event[1])}")
+                elif event[0] == "update_info":
+                    messagebox.showinfo(APP_NAME, event[1], parent=root)
+                elif event[0] == "update_error":
+                    messagebox.showerror(APP_NAME, event[1], parent=root)
+                elif event[0] == "update_available":
+                    release, asset = event[1], event[2]
+                    if messagebox.askyesno(
+                            APP_NAME,
+                            f"发现新版本 v{release['version']}（当前 v{APP_VERSION}）。\n\n"
+                            f"更新包：{asset['name']}（{asset['size'] / 1024 / 1024:.1f} MB）\n"
+                            "下载完成后会校验 SHA256，再询问是否立即重启安装。\n\n现在下载吗？",
+                            parent=root):
+                        worker(lambda r=release, a=asset: do_download_update(r, a))
+                elif event[0] == "update_ready":
+                    path, version = event[1], event[2]
+                    if messagebox.askyesno(
+                            APP_NAME,
+                            f"v{version} 已下载并校验完成。\n\n立即退出并安装吗？程序会自动重新启动。",
+                            parent=root):
+                        do_install_update(path, version)
                 elif event[0] == "tray_quit":
                     state["quitting"] = True
                     on_close()
@@ -510,6 +532,91 @@ def run_gui(port: int, deps, selftest: bool = False) -> None:
         log_box.configure(state="disabled")
         log("日志已清空")
 
+    # ---------- 自动更新：检查 Release → 下载并校验 SHA256 → 退出后静默安装/替换并重启
+    import updater
+
+    def update_repo() -> str:
+        return str(load_settings().get("update_repo") or d.UPDATE_REPO or "").strip()
+
+    def do_check_update(manual: bool = True) -> None:
+        repo = update_repo()
+        if not repo or "/" not in repo:
+            if manual:
+                events.put(("update_info",
+                            "还没有配置更新仓库。\n\n把项目推送到 GitHub 后，在 config.py 的 UPDATE_REPO 填入\n"
+                            "「你的用户名/GitHubAccelerator」，或在设置里写 update_repo，即可启用在线检查。"))
+            return
+        proxy = f"http://127.0.0.1:{port}"
+        try:
+            try:
+                release = updater.check_latest(repo, proxy=proxy)
+            except updater.UpdateError:
+                release = updater.check_latest(repo, proxy=None)
+        except updater.UpdateError as exc:
+            log(f"检查更新失败：{exc}", "warn")
+            if manual:
+                events.put(("update_error", f"检查更新失败：{exc}"))
+            return
+        save_settings(last_update_check=int(time.time()))
+        if not updater.is_newer(release["version"], APP_VERSION):
+            log(f"已是最新版本 v{APP_VERSION}")
+            if manual:
+                events.put(("update_info", f"当前已是最新版本 v{APP_VERSION}。"))
+            return
+        log(f"发现新版本 v{release['version']}（当前 v{APP_VERSION}）", "ok")
+        asset = updater.pick_asset(release)
+        if not asset:
+            log("新版本没有可用的安装包资产", "warn")
+            return
+        events.put(("update_available", release, asset))
+
+    def do_download_update(release: dict, asset: dict) -> None:
+        log(f"开始下载更新包 {asset['name']} …")
+        last = [0.0]
+
+        def progress(done: int, total: int) -> None:
+            now = time.time()
+            if now - last[0] < 1.0 and done != total:
+                return
+            last[0] = now
+            pct = (done * 100 // total) if total else 0
+            log(f"更新包下载中：{done / 1024 / 1024:.1f}/{total / 1024 / 1024:.1f} MB（{pct}%）")
+
+        proxy = f"http://127.0.0.1:{port}"
+        try:
+            try:
+                path = updater.download_asset(asset, proxy=proxy, progress=progress)
+            except updater.UpdateError:
+                path = updater.download_asset(asset, proxy=None, progress=progress)
+        except updater.UpdateError as exc:
+            log(f"下载更新失败：{exc}", "error")
+            events.put(("update_error", f"下载更新失败：{exc}"))
+            return
+        try:
+            sums = updater.fetch_sha256sums(release, proxy=proxy)
+        except updater.UpdateError:
+            sums = {}
+        want = sums.get(asset["name"])
+        if want and not updater.verify_sha256(path, want):
+            log("更新包 SHA256 与 SHA256SUMS.txt 不一致，已丢弃", "error")
+            events.put(("update_error", "更新包 SHA256 校验失败，已丢弃。"))
+            return
+        log(f"更新包已下载并通过校验：{path}", "ok")
+        events.put(("update_ready", path, release["version"]))
+
+    def do_install_update(path: str, version: str) -> None:
+        target = updater.current_exe()
+        try:
+            updater.apply_update(path, target, pid=os.getpid())
+        except Exception as exc:  # noqa: BLE001
+            log(f"启动更新失败：{exc}", "error")
+            messagebox.showerror(APP_NAME, f"启动更新失败：{exc}", parent=root)
+            return
+        log(f"正在退出并安装 v{version}，程序会自动重新启动…", "ok")
+        state["quitting"] = True
+        on_close()
+
+    btn_update.configure(command=lambda: worker(lambda: do_check_update(True)))
     btn_on.configure(command=lambda: worker(do_enable))
     btn_off.configure(command=lambda: worker(do_disable))
     btn_test.configure(command=lambda: worker(do_retest))
@@ -592,6 +699,16 @@ def run_gui(port: int, deps, selftest: bool = False) -> None:
     root.protocol("WM_DELETE_WINDOW", on_close)
     root.after(200, poll)
     root.after(int(PROXY_WATCH_INTERVAL * 1000), proxy_watchdog)
+
+    def auto_check_update():
+        try:
+            if updater.should_auto_check(load_settings()):
+                worker(lambda: do_check_update(False))
+        except Exception:  # noqa: BLE001  自动检查失败绝不能影响启动
+            file_log("自动检查更新异常：\n" + traceback.format_exc(), "warn")
+
+    if not selftest:
+        root.after(3000, auto_check_update)
     if selftest:
         root.withdraw()                    # 无窗口冒烟：只验证界面和代理链路能跑通
         root.after(1200, root.quit)
