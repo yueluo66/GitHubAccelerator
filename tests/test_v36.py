@@ -12,6 +12,7 @@ import os
 import tempfile
 import threading
 import unittest
+from unittest import mock
 
 import updater
 
@@ -161,7 +162,8 @@ class UpdateTests(unittest.TestCase):
 
     def test_should_auto_check(self):
         self.assertFalse(updater.should_auto_check({"auto_check_update": False, "update_repo": "a/b"}))
-        self.assertFalse(updater.should_auto_check({"auto_check_update": True}))
+        with mock.patch.object(updater, "UPDATE_REPO", ""):
+            self.assertFalse(updater.should_auto_check({"auto_check_update": True}))
         self.assertTrue(updater.should_auto_check(
             {"auto_check_update": True, "update_repo": "a/b", "last_update_check": 0}, now=10_000_000))
         self.assertFalse(updater.should_auto_check(

@@ -37,8 +37,8 @@ PowerShell 引导脚本内容、安装版路径判定。
 
 | 文件 | 大小 | SHA256 |
 | --- | --- | --- |
-| `dist\GitHubAccelerator.exe` | 12,739,058 B | `4991fea1121fdb76aaa812740957ffb342ee1f306b05547ea2156777e5005944` |
-| `dist\GitHubAccelerator-Setup-3.6.0.exe` | 24,002,840 B | `17da80dd7317aca578bc0bd2be80bddacc4d2589978154002941b862199ce7d4` |
+| `dist\GitHubAccelerator.exe` | 12,737,597 B | `a94b79a8359468939b59b283902f06abab1a31c4c7a06b97683c40f7895cce81` |
+| `dist\GitHubAccelerator-Setup-3.6.0.exe` | 24,002,146 B | `1ee18634a5fd6df7395c37bbd24680b5bfb1485057620e2482c3ee8d65ed1fc7` |
 | `dist\SHA256SUMS.txt` | 188 B | — |
 
 ## 5. 仍未完成

@@ -178,7 +178,7 @@ PROXY_WATCH_MAX_FIX = 3  # 同一次「开启加速」期间最多自动恢复�
 
 # 自动更新：GitHub 仓库（owner/repo）。留空 = 关闭在线检查。
 # 推送到 GitHub 后把这里改成「你的用户名/GitHubAccelerator」，也可以在设置里用 update_repo 覆盖。
-UPDATE_REPO = ""
+UPDATE_REPO = "yueluo66/GitHubAccelerator"
 UPDATE_API = "https://api.github.com/repos/{repo}/releases/latest"
 UPDATE_CHECK_INTERVAL = 24 * 3600   # 启动时自动检查更新的最短间隔（秒）
 

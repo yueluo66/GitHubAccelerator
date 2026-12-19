@@ -21,7 +21,7 @@
   **只会删除程序自己写入的那几个文件**（主程序、README、CHANGELOG）；如果你把程序装在放有其它文件的目录里，该目录会被保留并提示你手动清理剩余文件。
 - 两个 EXE 都写有完整的文件版本信息（右键 → 属性 → 详细信息 里可看到 v3.6.0、产品名、说明等），CHANGELOG 见 [CHANGELOG.md](CHANGELOG.md)
 - **自动更新**：界面右上角「检查更新」会读 GitHub Releases 的最新版本；发现新版后下载安装包并校验 SHA256，确认后自动退出、静默安装并重启。启动时每 24 小时自动检查一次（可在设置里把 `auto_check_update` 设为 `false` 关闭）。
-  发布前把 `config.py` 的 `UPDATE_REPO` 改成 `你的用户名/GitHubAccelerator`（或在设置里写 `update_repo`），并确保 Release 里上传了 `GitHubAccelerator-Setup-<版本>.exe` 与 `SHA256SUMS.txt`；命令行可用 `GitHubAccelerator.exe --check-update` 验证。
+  仓库已配置为 `yueluo66/GitHubAccelerator`（`config.py` 的 `UPDATE_REPO`，可在设置里用 `update_repo` 覆盖）；Release 里需上传 `GitHubAccelerator-Setup-<版本>.exe` 与 `SHA256SUMS.txt`；命令行可用 `GitHubAccelerator.exe --check-update` 验证。
 
 ## 使用方法
 
