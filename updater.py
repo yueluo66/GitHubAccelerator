@@ -21,6 +21,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 
 from config import APP_ID, APP_VERSION, UPDATE_API, UPDATE_REPO, USER_AGENT
 
@@ -66,12 +67,59 @@ def is_newer(latest: str, current: str = APP_VERSION) -> bool:
 # ---------- 网络
 
 def _opener(proxy: str | None):
-    """显式指定代理；proxy 为 None 时直连（不让环境变量意外改变行为）。"""
+    """显式指定代理；proxy 为 None 时走默认 opener（读取 HTTP(S)_PROXY 环境变量，没有就直连）。"""
     if proxy:
         handler = urllib.request.ProxyHandler({"http": proxy, "https": proxy})
-    else:
-        handler = urllib.request.ProxyHandler({})
-    return urllib.request.build_opener(handler)
+        return urllib.request.build_opener(handler)
+    return urllib.request.build_opener()
+
+
+ATOM_NS = {"a": "http://www.w3.org/2005/Atom"}
+
+
+def _check_latest_atom(repo: str, proxy: str | None, timeout: float,
+                       atom_url: str | None = None) -> dict:
+    """API 限流（403/429）时的退路：读 https://github.com/<repo>/releases.atom。
+
+    Atom 只给最新一条 Release 的标题/链接/时间；资产按约定命名拼出下载地址
+    （GitHubAccelerator-Setup-<版本>.exe / GitHubAccelerator.exe / SHA256SUMS.txt），
+    size 未知记为 0，SHA256 由 SHA256SUMS.txt 兜底校验。
+    """
+    url = atom_url or f"https://github.com/{repo}/releases.atom"
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT,
+                                               "Accept": "application/atom+xml"})
+    try:
+        with _opener(proxy).open(req, timeout=timeout) as resp:
+            data = resp.read().decode("utf-8", errors="replace")
+    except (urllib.error.URLError, OSError, http.client.HTTPException) as exc:
+        raise UpdateError(f"查询更新失败：{exc}") from exc
+    try:
+        root = ET.fromstring(data)
+    except ET.ParseError as exc:
+        raise UpdateError(f"解析 releases.atom 失败：{exc}") from exc
+    entry = root.find("a:entry", ATOM_NS)
+    if entry is None:
+        raise UpdateError("没有找到任何 Release")
+    tag = (entry.findtext("a:title", default="", namespaces=ATOM_NS) or "").strip()
+    if not tag:
+        raise UpdateError("Release 标题为空")
+    link = entry.find("a:link", ATOM_NS)
+    html_url = link.get("href", "") if link is not None else ""
+    content = entry.findtext("a:content", default="", namespaces=ATOM_NS) or ""
+    version = normalize_tag(tag)
+    base = f"https://github.com/{repo}/releases/download/{tag}/"
+    assets = [{"name": name, "url": base + name, "size": 0, "digest": ""}
+              for name in (f"GitHubAccelerator-Setup-{version}.exe",
+                           "GitHubAccelerator.exe", "SHA256SUMS.txt")]
+    return {
+        "version": version,
+        "tag": tag,
+        "name": tag,
+        "notes": re.sub(r"<[^>]+>", "", content)[:4000],
+        "html_url": html_url,
+        "published_at": entry.findtext("a:updated", default="", namespaces=ATOM_NS),
+        "assets": assets,
+    }
 
 
 def check_latest(repo: str | None = None, proxy: str | None = None,
@@ -92,6 +140,9 @@ def check_latest(repo: str | None = None, proxy: str | None = None,
         with _opener(proxy).open(req, timeout=timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
+        if exc.code in (403, 429) and api_url is None:
+            # 共享出口 IP 很容易把未认证的 60 次/小时配额打满；退回 releases.atom（不限流）
+            return _check_latest_atom(repo, proxy, timeout)
         raise UpdateError(f"查询更新失败：HTTP {exc.code}") from exc
     except (urllib.error.URLError, OSError, ValueError) as exc:
         raise UpdateError(f"查询更新失败：{exc}") from exc

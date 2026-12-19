@@ -12,8 +12,10 @@
   主进程退出后静默执行（安装版走 Setup `--silent --dir ... --run`，便携版直接替换 EXE 并重启）。
 - 命令行新增 `--check-update [--update-repo owner/repo] [--out json]`，有更新时退出码 2。
 - `config.py` 新增 `UPDATE_REPO` / `UPDATE_API` / `UPDATE_CHECK_INTERVAL` / `APP_ID`。
-- 新增 `tests/test_v36.py`（8 项）：版本比较、资产选择、SHA256SUMS 解析、本地 HTTP 下载与
-  截断/坏哈希拒绝、自动检查节流、引导脚本内容、安装版判定。测试总数 278 → 286。
+- API 限流（403/429）时自动退回 `releases.atom` 查询最新版本（共享出口 IP 常把未认证配额打满）；
+  未显式指定代理时遵循 `HTTP(S)_PROXY` 环境变量。
+- 新增 `tests/test_v36.py`（9 项）：版本比较、资产选择、SHA256SUMS 解析、本地 HTTP 下载与
+  截断/坏哈希拒绝、atom 回退、自动检查节流、引导脚本内容、安装版判定。测试总数 278 → 287。
 
 ## v3.5.0（2026-12-18）
 

@@ -45,6 +45,21 @@ class FakeHandler(http.server.BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body) + 50))
             self.end_headers()
             self.wfile.write(body)
+        elif self.path == "/releases.atom":
+            body = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<feed xmlns="http://www.w3.org/2005/Atom">'
+                '<entry><title>v9.9.9</title>'
+                '<link href="https://github.com/owner/repo/releases/tag/v9.9.9"/>'
+                '<updated>2026-12-19T00:00:00Z</updated>'
+                '<content type="html">&lt;p&gt;notes&lt;/p&gt;</content></entry>'
+                '</feed>'
+            ).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/atom+xml")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
         else:
             self.send_response(404)
             self.end_headers()
@@ -157,6 +172,18 @@ class UpdateTests(unittest.TestCase):
             with self.assertRaises(updater.UpdateError):
                 updater.download_asset(bad, dest_dir=td, proxy=None)
             self.assertEqual(os.listdir(td), [])
+
+    def test_atom_fallback(self):
+        rel = updater._check_latest_atom(
+            "owner/repo", None, 5.0,
+            atom_url=f"http://127.0.0.1:{self.port}/releases.atom")
+        self.assertEqual(rel["version"], "9.9.9")
+        self.assertEqual(rel["html_url"], "https://github.com/owner/repo/releases/tag/v9.9.9")
+        names = [a["name"] for a in rel["assets"]]
+        self.assertIn("GitHubAccelerator-Setup-9.9.9.exe", names)
+        self.assertEqual(rel["assets"][0]["url"],
+                         "https://github.com/owner/repo/releases/download/v9.9.9/"
+                         "GitHubAccelerator-Setup-9.9.9.exe")
 
     # ---- 自动检查节流
 

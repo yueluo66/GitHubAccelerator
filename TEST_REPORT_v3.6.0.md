@@ -3,7 +3,7 @@
 - 报告日期：2026-12-19
 - 被测版本：v3.6.0
 - 测试方式：`.venv` 内源码运行（Python 3.13.12，Windows）
-- 结论：**286 项自动化测试全部通过**；`--selftest-gui` 退出码 0；EXE / 安装包已重建。
+- 结论：**287 项自动化测试全部通过**；`--selftest-gui` 退出码 0；EXE / 安装包已重建。
 
 ## 1. 新增能力
 
@@ -25,20 +25,23 @@
 ## 3. 测试结果
 
 ```
-Ran 286 tests in 23.647s
+Ran 287 tests in 24s
 OK
 ```
 
-新增 `tests/test_v36.py`（8 项，本地 HTTP 服务，无外网依赖）：版本比较与预发布后缀、资产选择优先级、
-SHA256SUMS 解析与校验、本地下载与进度回调、截断/坏哈希拒绝并清理临时文件、自动检查节流、
+新增 `tests/test_v36.py`（9 项，本地 HTTP 服务，无外网依赖）：版本比较与预发布后缀、资产选择优先级、
+SHA256SUMS 解析与校验、本地下载与进度回调、截断/坏哈希拒绝并清理临时文件、atom 回退解析、自动检查节流、
 PowerShell 引导脚本内容、安装版路径判定。
+
+真实链路：`--check-update` 经本机代理命中 API 403（共享出口 IP 限流）→ 自动退回 `releases.atom` →
+输出「当前版本：v3.6.0 最新版本：v3.6.0（已是最新）」，退出码 0。
 
 ## 4. 产物
 
 | 文件 | 大小 | SHA256 |
 | --- | --- | --- |
-| `dist\GitHubAccelerator.exe` | 12,737,597 B | `a94b79a8359468939b59b283902f06abab1a31c4c7a06b97683c40f7895cce81` |
-| `dist\GitHubAccelerator-Setup-3.6.0.exe` | 24,002,146 B | `1ee18634a5fd6df7395c37bbd24680b5bfb1485057620e2482c3ee8d65ed1fc7` |
+| `dist\GitHubAccelerator.exe` | 12,847,279 B | `116cdae37c45ebb60b893682857eef062eb9884e9b46af19b68b62020b0bbaa3` |
+| `dist\GitHubAccelerator-Setup-3.6.0.exe` | 24,112,001 B | `c2ede9c08d1e919d5f475be1cfba4730c55f8b2eb719b33436c793941239bb86` |
 | `dist\SHA256SUMS.txt` | 188 B | — |
 
 ## 5. 仍未完成

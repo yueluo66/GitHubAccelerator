@@ -338,10 +338,12 @@ def run_gui(port: int, deps, selftest: bool = False) -> None:
                     messagebox.showerror(APP_NAME, event[1], parent=root)
                 elif event[0] == "update_available":
                     release, asset = event[1], event[2]
+                    size_txt = (f"{asset['size'] / 1024 / 1024:.1f} MB"
+                                if asset.get("size") else "大小未知")
                     if messagebox.askyesno(
                             APP_NAME,
                             f"发现新版本 v{release['version']}（当前 v{APP_VERSION}）。\n\n"
-                            f"更新包：{asset['name']}（{asset['size'] / 1024 / 1024:.1f} MB）\n"
+                            f"更新包：{asset['name']}（{size_txt}）\n"
                             "下载完成后会校验 SHA256，再询问是否立即重启安装。\n\n现在下载吗？",
                             parent=root):
                         worker(lambda r=release, a=asset: do_download_update(r, a))
