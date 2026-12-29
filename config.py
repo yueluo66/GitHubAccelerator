@@ -8,7 +8,7 @@ from __future__ import annotations
 
 APP_NAME = "GitHub 加速器"
 APP_ID = "GitHubAccelerator"
-APP_VERSION = "3.7.1"
+APP_VERSION = "3.7.2"
 DEFAULT_PORT = 8787
 # 本地端口被别的程序占用时，自动顺延尝试 DEFAULT_PORT+1 … DEFAULT_PORT+PORT_FALLBACK_TRIES。
 # 实测最常撞车的是 8787 被上一次没退干净的实例或其它本地代理工具占着，
@@ -28,6 +28,8 @@ ACCELERATED_SUFFIXES = ("github.com", "github.io", "githubusercontent.com", "git
 MODEL_SUFFIXES = ("huggingface.co", "hf-mirror.com", "modelscope.cn",
                   "cdn-lfs.huggingface.co", "cdn-lfs-us-1.huggingface.co",
                   "cdn-lfs-eu-1.huggingface.co")
+# 这些站点在 PAC 模式下始终直连，避免被 GitHub 代理或旧的手动代理规则误伤。
+MODEL_DIRECT_SUFFIXES = ("hf-mirror.com", "modelscope.cn")
 
 # 是否把 IPv6（AAAA）候选也纳入测速。开启后只影响「候选」：真的握手成功才会被线路表采用，
 # 所在网络没有 IPv6 时这些候选会全部探测失败并自动剔除，不影响 IPv4 线路。

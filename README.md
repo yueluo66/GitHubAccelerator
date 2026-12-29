@@ -10,16 +10,16 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `GitHubAccelerator-Setup-3.7.1.exe` | **一站式安装包**（约 24MB）：双击后按向导选安装位置即可，默认装到 `%LOCALAPPDATA%\Programs\GitHubAccelerator`，不弹管理员权限确认；自动创建桌面、开始菜单快捷方式，并登记到「设置 → 应用 → 已安装的应用」 |
+| `GitHubAccelerator-Setup-3.7.2.exe` | **一站式安装包**（约 24MB）：双击后按向导选安装位置即可，默认装到 `%LOCALAPPDATA%\Programs\GitHubAccelerator`，不弹管理员权限确认；自动创建桌面、开始菜单快捷方式，并登记到「设置 → 应用 → 已安装的应用」 |
 | `GitHubAccelerator.exe` | 单文件绿色版（约 12MB）：不想安装就直接双击运行，功能与安装版完全一致 |
 | `SHA256SUMS.txt` | 上面两个文件的 SHA-256 校验和，可用 `certutil -hashfile <文件> SHA256` 核对 |
 
-- 静默安装（脚本用）：`GitHubAccelerator-Setup-3.7.1.exe --silent [--dir 目录] [--no-desktop] [--run]`
+- 静默安装（脚本用）：`GitHubAccelerator-Setup-3.7.2.exe --silent [--dir 目录] [--no-desktop] [--run]`
 - 升级：再运行一次新版安装包即可覆盖安装，已安装的版本会显示在安装向导里
 - 卸载：在「设置 → 应用 → 已安装的应用」里找到「GitHub 加速器」点卸载，或用开始菜单里的「卸载 GitHub 加速器」；
   卸载会删除程序与快捷方式、清理卸载注册表项，并在系统代理或 Git 代理仍指向本程序时自动还原（按备份里记录的真实端口，还原 `--port` 指定的端口也没问题）。
   **只会删除程序自己写入的那几个文件**（主程序、README、CHANGELOG）；如果你把程序装在放有其它文件的目录里，该目录会被保留并提示你手动清理剩余文件。
-- 两个 EXE 都写有完整的文件版本信息（右键 → 属性 → 详细信息 里可看到 v3.7.1、产品名、说明等），CHANGELOG 见 [CHANGELOG.md](CHANGELOG.md)
+- 两个 EXE 都写有完整的文件版本信息（右键 → 属性 → 详细信息 里可看到 v3.7.2、产品名、说明等），CHANGELOG 见 [CHANGELOG.md](CHANGELOG.md)
 - **自动更新**：界面右上角「检查更新」会读 GitHub Releases 的最新版本；发现新版后下载安装包并校验 SHA256，确认后自动退出、静默安装并重启。启动时每 24 小时自动检查一次（可在设置里把 `auto_check_update` 设为 `false` 关闭）。
   仓库已配置为 `yueluo66/GitHubAccelerator`（`config.py` 的 `UPDATE_REPO`，可在设置里用 `update_repo` 覆盖）；Release 里需上传 `GitHubAccelerator-Setup-<版本>.exe` 与 `SHA256SUMS.txt`；命令行可用 `GitHubAccelerator.exe --check-update` 验证。
 
@@ -190,6 +190,9 @@ $env:HF_ENDPOINT = "https://hf-mirror.com"
 
 全局代理模式下，本地代理遇到 `huggingface.co`、`hf-mirror.com`、`modelscope.cn`
 及其 CDN 域名时会优先使用加密 DNS，减少系统 DNS 污染导致的错误解析。
+
+主界面「打开 HF 镜像」按钮可直接打开 `https://hf-mirror.com`；PAC 模式下
+`hf-mirror.com` 和 `modelscope.cn` 始终直连，不受旧手动代理规则影响。模型下载默认优先镜像。
 
 ## 已知限制
 

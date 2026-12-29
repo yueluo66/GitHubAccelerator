@@ -227,6 +227,8 @@ def run_gui(port: int, deps, selftest: bool = False) -> None:
     log_head = ttk.Frame(tab_proxy)
     log_head.grid(row=5, column=0, sticky="ew", pady=(0, 4))
     ttk.Label(log_head, text="运行日志").pack(side="left")
+    btn_hf = ttk.Button(log_head, text="打开 HF 镜像", width=13)
+    btn_hf.pack(side="left", padx=(12, 0))
     btn_export = ttk.Button(log_head, text="导出日志", width=10)
     btn_export.pack(side="right")
     btn_open_log = ttk.Button(log_head, text="打开日志目录", width=13)
@@ -499,6 +501,12 @@ def run_gui(port: int, deps, selftest: bool = False) -> None:
         gitproxy.disable()
         log("已还原 Git 命令行代理配置", "ok")
 
+    def do_open_hf_mirror():
+        """打开 Hugging Face 镜像站；官网在当前网络不可达时可直接使用镜像。"""
+        import webbrowser
+        webbrowser.open("https://hf-mirror.com", new=2)
+        log("已打开 HF 镜像：https://hf-mirror.com（模型/数据集下载也可在 model_sources.json 中配置）", "ok")
+
     def do_open_log_dir():
         try:
             os.makedirs(DATA_DIR, exist_ok=True)
@@ -627,6 +635,7 @@ def run_gui(port: int, deps, selftest: bool = False) -> None:
     btn_git_unset.configure(command=do_git_unset)
     btn_export.configure(command=do_export_log)
     btn_open_log.configure(command=do_open_log_dir)
+    btn_hf.configure(command=do_open_hf_mirror)
     btn_clear.configure(command=do_clear_log)
     btn_lock.configure(command=do_lock)
     btn_unlock.configure(command=lambda: (line_var.set("自动择优"), do_lock()))

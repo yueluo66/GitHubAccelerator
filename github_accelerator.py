@@ -38,7 +38,8 @@ import ctypes
 from concurrent.futures import ThreadPoolExecutor
 
 # 应用标识与网络参数都在 config.py 里（routes / pipe 也直接用它）。
-from config import (APP_NAME, APP_VERSION, DEFAULT_PORT, USER_AGENT, ACCELERATED_SUFFIXES, ENABLE_IPV6,
+from config import (APP_NAME, APP_VERSION, DEFAULT_PORT, USER_AGENT, ACCELERATED_SUFFIXES,
+                    MODEL_DIRECT_SUFFIXES, ENABLE_IPV6,
                     SEED_IPS, PROBE_PATHS, probe_path, SPEED_REFERENCE, SPEED_PATHS, SPEED_CACHE_TTL,
                     PREWARM_HOSTS, SNI_SUSPECT_HOSTS, DIAG_URLS, ROUTE_TTL, RERANK_INTERVAL,
                     RERANK_IDLE_INTERVAL, RERANK_LINES, RECHECK_LINES, MAINTAIN_INTERVAL,
@@ -484,11 +485,15 @@ def pac_script(port: int, fallback: str = "") -> str:
     """
     conditions = " ||\n       ".join(
         f'host === "{s}" || dnsDomainIs(host, ".{s}")' for s in ACCELERATED_SUFFIXES)
+    model_conditions = " ||\n       ".join(
+        f'host === "{s}" || dnsDomainIs(host, ".{s}")' for s in MODEL_DIRECT_SUFFIXES)
     return (
         "// 由 GitHub 加速器自动生成，请勿手工修改。\n"
         "function FindProxyForURL(url, host) {\n"
         "  host = host.toLowerCase();\n"
         "  if (isPlainHostName(host) || shExpMatch(host, \"127.*\") || host === \"localhost\")\n"
+        "    return \"DIRECT\";\n"
+        f"  if ({model_conditions})\n"
         "    return \"DIRECT\";\n"
         f"  if ({conditions})\n"
         f"    return \"PROXY 127.0.0.1:{int(port)}; DIRECT\";\n"   # 本机代理连不上时退回直连，绝不比不开加速更糟

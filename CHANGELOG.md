@@ -1,5 +1,14 @@
 # 更新记录
 
+## v3.7.2（2026-12-29）
+
+集成 Hugging Face 镜像访问：
+
+- 主界面新增「打开 HF 镜像」按钮，直接打开 `https://hf-mirror.com`，无需先访问被重置的官网。
+- PAC 模式下 `hf-mirror.com`、`modelscope.cn` 始终 `DIRECT`，不受旧手动代理规则影响。
+- 模型下载默认优先 `hf-mirror.com`，与 `--model-repo`、`--model-download`、`HF_ENDPOINT` 保持一致。
+- 新增 `tests/test_v39.py`（3 项）：镜像 PAC 直连、ModelScope 直连、默认镜像优先级。测试总数 299 → 302。
+
 ## v3.7.1（2026-12-29）
 
 优化 Hugging Face / ModelScope 访问：
