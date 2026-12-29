@@ -8,7 +8,7 @@ from __future__ import annotations
 
 APP_NAME = "GitHub 加速器"
 APP_ID = "GitHubAccelerator"
-APP_VERSION = "3.7.0"
+APP_VERSION = "3.7.1"
 DEFAULT_PORT = 8787
 # 本地端口被别的程序占用时，自动顺延尝试 DEFAULT_PORT+1 … DEFAULT_PORT+PORT_FALLBACK_TRIES。
 # 实测最常撞车的是 8787 被上一次没退干净的实例或其它本地代理工具占着，
@@ -22,6 +22,12 @@ USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) GitHubAccelerator/" + AP
 # 与官方博客（github.blog）；这些域名没有内置候选 IP，线路完全来自加密 DNS 的实时结果。
 ACCELERATED_SUFFIXES = ("github.com", "github.io", "githubusercontent.com", "githubassets.com",
                         "github.dev", "ghcr.io", "github.blog")
+
+# 模型站域名：在全局代理模式下，本地代理遇到这些域名时优先用加密 DNS 的结果，
+# 避免系统 DNS 污染把 huggingface.co 解析到错误地址。
+MODEL_SUFFIXES = ("huggingface.co", "hf-mirror.com", "modelscope.cn",
+                  "cdn-lfs.huggingface.co", "cdn-lfs-us-1.huggingface.co",
+                  "cdn-lfs-eu-1.huggingface.co")
 
 # 是否把 IPv6（AAAA）候选也纳入测速。开启后只影响「候选」：真的握手成功才会被线路表采用，
 # 所在网络没有 IPv6 时这些候选会全部探测失败并自动剔除，不影响 IPv4 线路。
@@ -185,6 +191,11 @@ UPDATE_CHECK_INTERVAL = 24 * 3600   # 启动时自动检查更新的最短间隔
 def is_accelerated(host: str) -> bool:
     host = (host or "").lower().rstrip(".")
     return any(host == s or host.endswith("." + s) for s in ACCELERATED_SUFFIXES)
+
+
+def is_model_host(host: str) -> bool:
+    host = (host or "").lower().rstrip(".")
+    return any(host == s or host.endswith("." + s) for s in MODEL_SUFFIXES)
 
 
 def family_of(host: str) -> str:

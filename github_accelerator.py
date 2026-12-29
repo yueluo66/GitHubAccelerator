@@ -50,7 +50,7 @@ from config import (APP_NAME, APP_VERSION, DEFAULT_PORT, USER_AGENT, ACCELERATED
                     PROBE_TIMEOUT, CONNECT_TIMEOUT, SPLIT_DELAY, PORT_FALLBACK_TRIES,
                     PROXY_WATCH_INTERVAL, PROXY_WATCH_MAX_FIX,
                     UPDATE_REPO, UPDATE_CHECK_INTERVAL,
-                    is_accelerated, family_of, seed_ips_for)
+                    is_accelerated, is_model_host, family_of, seed_ips_for)
 
 DATA_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "GitHubAccelerator")
 SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
@@ -246,6 +246,15 @@ def _resolve(host: str, port: int, wait: float = 2.0) -> list[tuple]:
     worker.start()
     worker.join(wait)
     infos = result.get("addrs")
+    if is_model_host(host):
+        # 模型站优先用加密 DNS，避免系统 DNS 污染把 huggingface.co 解析到错误地址。
+        model_infos = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, port))
+                       for ip in doh_query(host)]
+        if ENABLE_IPV6:
+            model_infos += [(socket.AF_INET6, socket.SOCK_STREAM, 6, "", (ip, port, 0, 0))
+                            for ip in doh_query6(host)]
+        if model_infos:
+            infos = model_infos + list(infos or [])
     if not infos:                                # 系统解析没有结果（域名被污染或解析失败）时改用加密 DNS 兜底
         infos = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, port)) for ip in doh_query(host)]
         if ENABLE_IPV6:                          # 同时补上 IPv6 地址：本机有 IPv6 出口时往往更快更稳
@@ -1506,7 +1515,7 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--selftest", action="store_true")
-    parser.add_argument("--out", default=None, help="--selftest / --doctor / --diagnose 的结果输出路径（JSON）")
+    parser.add_argument("--out", default=None, help="--selftest / --doctor / --diagnose / --model-check 的结果输出路径（JSON）")
     parser.add_argument("--mirror", metavar="URL", help="实测下载镜像速度并输出最快的下载链接")
     parser.add_argument("--diagnose", metavar="URL",
                         help="真实下载链路诊断：本机到国内镜像的带宽 + 各下载通道实测速度")
@@ -1534,10 +1543,15 @@ def main() -> int:
     parser.add_argument("--revision", default="main", help="配合 --model-repo：分支/标签/提交")
     parser.add_argument("--model-out", default="models", help="模型文件保存目录")
     parser.add_argument("--model-sources", default=None, help="模型源配置文件路径")
+    parser.add_argument("--model-check", action="store_true",
+                        help="诊断 Hugging Face/ModelScope 的 DNS、直连与本地代理访问")
     args = parser.parse_args()
 
     if args.check_update:
         return run_check_update(args.update_repo, args.out)
+    if args.model_check:
+        import model_check
+        return model_check.run(args.port, args.out)
     if args.serve:
         import model_gateway
         return model_gateway.run(model_gateway.load_config(args.gateway_config), args.gateway_port)

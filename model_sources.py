@@ -33,16 +33,23 @@ def config_path() -> str:
 
 
 def load_config(path: str | None = None) -> dict:
-    """读取模型源配置；文件不存在或损坏时退回内置默认值。"""
+    """读取模型源配置；文件不存在或损坏时退回内置默认值，并尊重 HF_ENDPOINT。"""
     target = path or config_path()
+    data = None
     try:
         with open(target, "r", encoding="utf-8") as fh:
-            data = json.load(fh)
-        if isinstance(data, dict) and isinstance(data.get("sources"), list):
-            return data
+            loaded = json.load(fh)
+        if isinstance(loaded, dict) and isinstance(loaded.get("sources"), list):
+            data = loaded
     except (OSError, ValueError):
-        pass
-    return {"sources": [dict(item) for item in DEFAULT_SOURCES]}
+        data = None
+    sources = [dict(item) for item in (data.get("sources") if data else DEFAULT_SOURCES)]
+    endpoint = os.environ.get("HF_ENDPOINT", "").strip()
+    if endpoint and not any(str(s.get("base_url") or "").rstrip("/") == endpoint.rstrip("/")
+                            for s in sources if isinstance(s, dict)):
+        sources.insert(0, {"id": "hf-env", "type": "huggingface", "base_url": endpoint,
+                           "enabled": True, "priority": 1})
+    return {"sources": sources}
 
 
 def save_config(config: dict, path: str | None = None) -> None:

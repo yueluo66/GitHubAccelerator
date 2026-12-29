@@ -1,5 +1,17 @@
 # 更新记录
 
+## v3.7.1（2026-12-29）
+
+优化 Hugging Face / ModelScope 访问：
+
+- 新增 `--model-check`：分别测试 HF 官方、`hf-mirror.com`、ModelScope 的 DNS、直连和本地代理，
+  输出可直接判断是 DNS、线路还是代理规则问题。
+- `model_sources.json` 缺失时尊重 `HF_ENDPOINT` 环境变量；配置存在时也会补充环境变量指定的镜像，
+  方便 `transformers` / `huggingface_hub` 直接使用镜像。
+- 全局代理模式下，本地代理遇到 `huggingface.co`、`hf-mirror.com`、`modelscope.cn` 及其 CDN 域名时
+  优先使用加密 DNS，减少系统 DNS 污染导致的错误解析。
+- 新增 `tests/test_v38.py`（5 项）：模型域名识别、DoH 优先、HF_ENDPOINT 合并、诊断渲染。测试总数 294 → 299。
+
 ## v3.7.0（2026-12-19）
 
 新增模型源与统一 API 服务（在 v3.6.0 自动更新基础上）：
