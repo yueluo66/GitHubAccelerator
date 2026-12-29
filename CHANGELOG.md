@@ -1,5 +1,20 @@
 # 更新记录
 
+## v3.7.0（2026-12-19）
+
+新增模型源与统一 API 服务（在 v3.6.0 自动更新基础上）：
+
+- **模型源配置**：新增 `model_sources.py`，支持 Hugging Face 官方、`hf-mirror.com`、自建镜像与 ModelScope 直链；
+  配置文件 `%APPDATA%\GitHubAccelerator\model_sources.json`，示例见 `model_sources.example.json`。
+- **模型/数据集下载**：新增 `model_download.py`，支持 HF `/resolve` 单文件、整仓库下载、镜像回退、
+  Range 分段与断点续传；复用现有 `transfer.py` 的多来源分片能力。
+- **OpenAI 兼容网关**：新增 `model_gateway.py` 与 `--serve`，提供 `/v1/models`、`/v1/chat/completions`、
+  `/v1/completions`、`/v1/embeddings`，按 `provider/model` 路由到本地、OpenAI 或配置为 OpenAI 兼容的
+  HF/ModelScope 端点；支持流式转发、可选网关 API Key。配置见 `model_gateway.example.json`。
+- **命令行**：新增 `--model-download`、`--model-repo`、`--repo-type`、`--revision`、`--model-out`、
+  `--model-sources`、`--serve`、`--gateway-config`、`--gateway-port`。
+- 新增 `tests/test_v37.py`（7 项）：URL 改写、来源优先级、下载回退、网关路由与模型列表。测试总数 287 → 294。
+
 ## v3.6.0（2026-12-19）
 
 新增程序自动更新：

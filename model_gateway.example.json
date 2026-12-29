@@ -1,0 +1,42 @@
+{
+  "host": "127.0.0.1",
+  "port": 8080,
+  "api_key_env": "GATEWAY_API_KEY",
+  "default_provider": "local",
+  "providers": [
+    {
+      "id": "local",
+      "type": "openai",
+      "base_url": "http://127.0.0.1:11434/v1",
+      "enabled": true,
+      "models": {
+        "qwen2.5:7b": "qwen2.5:7b"
+      }
+    },
+    {
+      "id": "openai",
+      "type": "openai",
+      "base_url": "https://api.openai.com/v1",
+      "enabled": false,
+      "api_key_env": "OPENAI_API_KEY",
+      "models": {
+        "gpt-4o-mini": "gpt-4o-mini"
+      }
+    },
+    {
+      "id": "hf",
+      "type": "openai",
+      "base_url": "https://router.huggingface.co/v1",
+      "enabled": false,
+      "api_key_env": "HF_TOKEN",
+      "models": {}
+    },
+    {
+      "id": "modelscope",
+      "type": "openai",
+      "base_url": "http://127.0.0.1:8000/v1",
+      "enabled": false,
+      "models": {}
+    }
+  ]
+}

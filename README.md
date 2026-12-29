@@ -10,16 +10,16 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `GitHubAccelerator-Setup-3.6.0.exe` | **一站式安装包**（约 24MB）：双击后按向导选安装位置即可，默认装到 `%LOCALAPPDATA%\Programs\GitHubAccelerator`，不弹管理员权限确认；自动创建桌面、开始菜单快捷方式，并登记到「设置 → 应用 → 已安装的应用」 |
+| `GitHubAccelerator-Setup-3.7.0.exe` | **一站式安装包**（约 24MB）：双击后按向导选安装位置即可，默认装到 `%LOCALAPPDATA%\Programs\GitHubAccelerator`，不弹管理员权限确认；自动创建桌面、开始菜单快捷方式，并登记到「设置 → 应用 → 已安装的应用」 |
 | `GitHubAccelerator.exe` | 单文件绿色版（约 12MB）：不想安装就直接双击运行，功能与安装版完全一致 |
 | `SHA256SUMS.txt` | 上面两个文件的 SHA-256 校验和，可用 `certutil -hashfile <文件> SHA256` 核对 |
 
-- 静默安装（脚本用）：`GitHubAccelerator-Setup-3.6.0.exe --silent [--dir 目录] [--no-desktop] [--run]`
+- 静默安装（脚本用）：`GitHubAccelerator-Setup-3.7.0.exe --silent [--dir 目录] [--no-desktop] [--run]`
 - 升级：再运行一次新版安装包即可覆盖安装，已安装的版本会显示在安装向导里
 - 卸载：在「设置 → 应用 → 已安装的应用」里找到「GitHub 加速器」点卸载，或用开始菜单里的「卸载 GitHub 加速器」；
   卸载会删除程序与快捷方式、清理卸载注册表项，并在系统代理或 Git 代理仍指向本程序时自动还原（按备份里记录的真实端口，还原 `--port` 指定的端口也没问题）。
   **只会删除程序自己写入的那几个文件**（主程序、README、CHANGELOG）；如果你把程序装在放有其它文件的目录里，该目录会被保留并提示你手动清理剩余文件。
-- 两个 EXE 都写有完整的文件版本信息（右键 → 属性 → 详细信息 里可看到 v3.6.0、产品名、说明等），CHANGELOG 见 [CHANGELOG.md](CHANGELOG.md)
+- 两个 EXE 都写有完整的文件版本信息（右键 → 属性 → 详细信息 里可看到 v3.7.0、产品名、说明等），CHANGELOG 见 [CHANGELOG.md](CHANGELOG.md)
 - **自动更新**：界面右上角「检查更新」会读 GitHub Releases 的最新版本；发现新版后下载安装包并校验 SHA256，确认后自动退出、静默安装并重启。启动时每 24 小时自动检查一次（可在设置里把 `auto_check_update` 设为 `false` 关闭）。
   仓库已配置为 `yueluo66/GitHubAccelerator`（`config.py` 的 `UPDATE_REPO`，可在设置里用 `update_repo` 覆盖）；Release 里需上传 `GitHubAccelerator-Setup-<版本>.exe` 与 `SHA256SUMS.txt`；命令行可用 `GitHubAccelerator.exe --check-update` 验证。
 
@@ -107,6 +107,70 @@
    v1.9.0 起可在「加速范围与线路 → 握手拆分」里选切法：**经典**（切第一个字节）、**按 SNI 域名边界切分**、**多段切分**（SNI 前后各一刀）；命令行对应 `--split-strategy classic|sni|multi`。
 
 流量全程不被解密：本工具不安装证书，不修改加密内容，浏览时的流量不经过任何第三方服务器。只有 GitHub 相关域名（`github.com`、`github.io`、`githubusercontent.com`、`githubassets.com`、`github.dev`、`ghcr.io`、`github.blog`）会经过上述处理，其它网站的流量由代理原样直连。只有你主动使用「下载加速」选项卡时，工具才会把下载请求发给第三方镜像。
+
+## 模型源与统一 API（v3.7.0）
+
+### 1. 配置模型源
+
+默认配置文件：`%APPDATA%\GitHubAccelerator\model_sources.json`，可复制项目根目录的
+`model_sources.example.json` 修改。支持 Hugging Face 官方、`hf-mirror.com`、自建镜像、
+ModelScope 直链和本地模型目录。
+
+```json
+{
+  "sources": [
+    {"id": "hf-mirror", "type": "huggingface", "base_url": "https://hf-mirror.com",
+     "enabled": true, "priority": 5},
+    {"id": "hf-official", "type": "huggingface", "base_url": "https://huggingface.co",
+     "enabled": true, "priority": 10, "token_env": "HF_TOKEN"},
+    {"id": "modelscope", "type": "modelscope", "base_url": "https://modelscope.cn",
+     "enabled": true, "priority": 30,
+     "resolve_template": "https://modelscope.cn/models/{repo}/resolve/master/{path}"}
+  ]
+}
+```
+
+`priority` 越小越优先；镜像失败会自动尝试下一个来源。Token 只从环境变量读取，
+不要写进 JSON，也不要把官方 Token 发给不可信镜像。
+
+### 2. 下载模型/数据集
+
+```bat
+:: 单个文件（HF resolve、hf-mirror 或 ModelScope 直链）
+GitHubAccelerator.exe --model-download ^
+  "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/resolve/main/config.json" ^
+  --model-out "D:\models"
+
+:: 整个 Hugging Face 仓库
+GitHubAccelerator.exe --model-repo Qwen/Qwen2.5-7B-Instruct --repo-type model --revision main --model-out "D:\models"
+
+:: 数据集
+GitHubAccelerator.exe --model-repo owner/dataset --repo-type dataset --revision main --model-out "D:\datasets"
+```
+
+下载复用现有分段/断点续传：支持 Range 时并行分段，多个镜像可共同提供分片；不支持 Range 时
+退回单连接。已有完整文件会跳过，`.part` 文件可续传。
+
+### 3. 启动 OpenAI 兼容网关
+
+```bat
+GitHubAccelerator.exe --serve --gateway-port 8080
+```
+
+默认配置：`%APPDATA%\GitHubAccelerator\model_gateway.json`，示例见
+`model_gateway.example.json`。请求使用 `provider/model` 路由：
+
+```text
+POST http://127.0.0.1:8080/v1/chat/completions
+{"model": "local/qwen2.5:7b", "messages": [{"role": "user", "content": "你好"}]}
+```
+
+- `local/...`：转发到本地 OpenAI 兼容服务（Ollama、llama.cpp、vLLM 等）
+- `openai/...`：转发到 OpenAI API
+- `hf/...`、`modelscope/...`：只有对方提供 OpenAI 兼容端点时才配置；模型仓库本身不是推理 API
+
+网关默认只监听 `127.0.0.1`；设置环境变量 `GATEWAY_API_KEY` 后，请求需带
+`Authorization: Bearer <key>`。不要把网关直接暴露到公网。
 
 ## 已知限制
 

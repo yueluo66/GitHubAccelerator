@@ -8,7 +8,7 @@ from __future__ import annotations
 
 APP_NAME = "GitHub 加速器"
 APP_ID = "GitHubAccelerator"
-APP_VERSION = "3.6.0"
+APP_VERSION = "3.7.0"
 DEFAULT_PORT = 8787
 # 本地端口被别的程序占用时，自动顺延尝试 DEFAULT_PORT+1 … DEFAULT_PORT+PORT_FALLBACK_TRIES。
 # 实测最常撞车的是 8787 被上一次没退干净的实例或其它本地代理工具占着，

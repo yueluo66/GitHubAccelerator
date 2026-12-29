@@ -1,0 +1,34 @@
+{
+  "sources": [
+    {
+      "id": "local",
+      "type": "local",
+      "root": "models",
+      "enabled": true,
+      "priority": 5
+    },
+    {
+      "id": "hf-official",
+      "type": "huggingface",
+      "base_url": "https://huggingface.co",
+      "enabled": true,
+      "priority": 10,
+      "token_env": "HF_TOKEN"
+    },
+    {
+      "id": "hf-mirror",
+      "type": "huggingface",
+      "base_url": "https://hf-mirror.com",
+      "enabled": true,
+      "priority": 5
+    },
+    {
+      "id": "modelscope",
+      "type": "modelscope",
+      "base_url": "https://modelscope.cn",
+      "enabled": true,
+      "priority": 30,
+      "resolve_template": "https://modelscope.cn/models/{repo}/resolve/master/{path}"
+    }
+  ]
+}

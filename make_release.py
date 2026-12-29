@@ -135,6 +135,8 @@ def main() -> int:
                        "--add-data", f"{os.path.join(ROOT, 'README.md')}{os.pathsep}payload",
                        "--add-data", f"{os.path.join(ROOT, 'CHANGELOG.md')}{os.pathsep}payload",
                        "--add-data", f"{os.path.join(ROOT, 'routes.example.txt')}{os.pathsep}payload",
+                       "--add-data", f"{os.path.join(ROOT, 'model_sources.example.json')}{os.pathsep}payload",
+                       "--add-data", f"{os.path.join(ROOT, 'model_gateway.example.json')}{os.pathsep}payload",
                        "--add-data", f"{ICON}{os.pathsep}payload{os.sep}assets",
                        os.path.join(ROOT, "installer.py")])
     setup_exe = os.path.join(DIST, setup_name + ".exe")

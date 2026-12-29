@@ -1279,7 +1279,8 @@ def run_gui(port: int, selftest: bool = False) -> None:
 _UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\GitHubAccelerator"
 
 # 安装包写进安装目录的文件（与 installer.py 的 PAYLOAD_FILES 保持一致）；卸载时只删这些
-_PAYLOAD_FILES = ("GitHubAccelerator.exe", "README.md", "CHANGELOG.md", "routes.example.txt")
+_PAYLOAD_FILES = ("GitHubAccelerator.exe", "README.md", "CHANGELOG.md", "routes.example.txt",
+                  "model_sources.example.json", "model_gateway.example.json")
 
 
 def shortcut_paths() -> tuple[str, str]:
@@ -1520,10 +1521,33 @@ def main() -> int:
     parser.add_argument("--silent", action="store_true", help="配合 --uninstall 使用：不弹确认/完成提示")
     parser.add_argument("--check-update", action="store_true", help="检查最新 Release（只检查不安装）")
     parser.add_argument("--update-repo", default=None, help="配合 --check-update：owner/repo")
+    parser.add_argument("--serve", action="store_true",
+                        help="启动 OpenAI 兼容模型网关（配置 model_gateway.json）")
+    parser.add_argument("--gateway-config", default=None, help="模型网关配置文件路径")
+    parser.add_argument("--gateway-port", type=int, default=None, help="模型网关端口（默认取配置）")
+    parser.add_argument("--model-download", metavar="URL",
+                        help="下载单个模型/数据集文件（支持 HF resolve、hf-mirror、ModelScope）")
+    parser.add_argument("--model-repo", metavar="REPO",
+                        help="下载 Hugging Face 模型/数据集仓库全部文件")
+    parser.add_argument("--repo-type", choices=("model", "dataset"), default="model",
+                        help="配合 --model-repo：model 或 dataset")
+    parser.add_argument("--revision", default="main", help="配合 --model-repo：分支/标签/提交")
+    parser.add_argument("--model-out", default="models", help="模型文件保存目录")
+    parser.add_argument("--model-sources", default=None, help="模型源配置文件路径")
     args = parser.parse_args()
 
     if args.check_update:
         return run_check_update(args.update_repo, args.out)
+    if args.serve:
+        import model_gateway
+        return model_gateway.run(model_gateway.load_config(args.gateway_config), args.gateway_port)
+    if args.model_repo:
+        import model_download
+        return model_download.run_model_repo(args.model_repo, args.model_out, args.repo_type,
+                                             args.revision, args.model_sources)
+    if args.model_download:
+        import model_download
+        return model_download.run_model_download(args.model_download, args.model_out, args.model_sources)
     if args.uninstall:
         return run_uninstall(args.silent)
     if args.mirror:

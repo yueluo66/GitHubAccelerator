@@ -17,3 +17,5 @@ mirror_ips.json
 *.part
 *.part.meta
 *.merging
+model_sources.json
+model_gateway.json

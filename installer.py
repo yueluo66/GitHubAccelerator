@@ -21,13 +21,14 @@ import winreg
 
 APP_NAME = "GitHub 加速器"
 APP_ID = "GitHubAccelerator"
-APP_VERSION = "3.6.0"          # 与 config.py 的 APP_VERSION 保持一致（make_release.py 会核对）
+APP_VERSION = "3.7.0"          # 与 config.py 的 APP_VERSION 保持一致（make_release.py 会核对）
 PUBLISHER = "GitHubAccelerator"
 UNINSTALL_KEY = rf"Software\Microsoft\Windows\CurrentVersion\Uninstall\{APP_ID}"
 DEFAULT_DIR = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "Programs", APP_ID)
 START_MENU_DIR = os.path.join(os.environ.get("APPDATA", ""), "Microsoft", "Windows", "Start Menu", "Programs", APP_NAME)
 DESKTOP_LNK = os.path.join(os.path.expanduser("~"), "Desktop", f"{APP_NAME}.lnk")
-PAYLOAD_FILES = ("GitHubAccelerator.exe", "README.md", "CHANGELOG.md", "routes.example.txt")
+PAYLOAD_FILES = ("GitHubAccelerator.exe", "README.md", "CHANGELOG.md", "routes.example.txt",
+                 "model_sources.example.json", "model_gateway.example.json")
 _NO_WINDOW = 0x08000000
 
 
